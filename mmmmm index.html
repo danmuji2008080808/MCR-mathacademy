@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCR 수학교실 수강신청 시스템 (Mathematical Calculus Research)</title>
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0c;
+            --bg-secondary: #141419;
+            --bg-card: #1c1c24;
+            --accent-red: #c9182b;
+            --accent-red-hover: #e61f35;
+            --text-main: #f0f0f5;
+            --text-muted: #8a8a9e;
+            --border-color: #2e2e3d;
+            --gold-accent: #d4af37;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            padding-bottom: 60px;
+        }
+
+        /* Upper Goth Header Bar */
+        .top-bar {
+            background-color: #000;
+            border-bottom: 2px solid var(--accent-red);
+            padding: 10px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .top-bar .logo-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-bar .logo-title span {
+            color: var(--accent-red);
+        }
+
+        .student-info {
+            display: flex;
+            gap: 15px;
+            color: var(--text-muted);
+        }
+
+        .student-info strong {
+            color: var(--text-main);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Welcome Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(201, 24, 43, 0.2) 0%, rgba(20, 20, 25, 0.9) 100%),
+                        url('https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1200&q=80') center/cover;
+            border: 1px solid var(--border-color);
+            border-left: 5px solid var(--accent-red);
+            padding: 25px 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .hero-text p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .server-time {
+            background: rgba(0,0,0,0.6);
+            padding: 12px 20px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            text-align: right;
+        }
+
+        .server-time div:first-child {
+            font-size: 0.75rem;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .server-time #clock {
+            font-family: monospace;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            border-radius: 6px;
+        }
+
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-red);
+        }
+
+        /* Filter Section */
+        .filter-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-box select, .filter-box input {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .filter-box input {
+            flex-grow: 1;
+        }
+
+        /* Course Cards / Table */
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .course-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+            transition: transform 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .course-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-red);
+        }
+
+        .course-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #2a1015;
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .course-code {
+            color: var(--gold-accent);
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .course-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .course-prof {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .course-desc {
+            font-size: 0.88rem;
+            color: #b0b0c2;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .btn-register {
+            width: 100%;
+            background: var(--accent-red);
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-register:hover {
+            background: var(--accent-red-hover);
+        }
+
+        .btn-register.registered {
+            background: #2b2b36;
+            color: #8a8a9e;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Notice Board Section */
+        .notice-section {
+            margin-top: 40px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .notice-list {
+            list-style: none;
+        }
+
+        .notice-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .notice-item:last-child {
+            border-bottom: none;
+        }
+
+        .notice-item a {
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .notice-item a:hover {
+            color: var(--accent-red);
+        }
+
+        .notice-date {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="top-bar">
+        <div class="logo-title">
+            <i class="fa-solid fa-skull"></i>
+            MCR <span>MATH ACADEMY</span>
+        </div>
+        <div class="student-info">
+            <div>학번: <strong>20061023 (Black Parade)</strong></div>
+            <div>성명: <strong>Gerard Way</strong></div>
+            <div>신청 가능 학점: <strong id="credits-left">12 / 12 학점</strong></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+            <div class="hero-text">
+                <h1>2026학년도 2학기 MCR 수학</h1>
+                <p>"Look alive, sunshine!" - 감정과 논리가 교차하는 MCR 수학에 오신 것을 환영합니다.</p>
+            </div>
+            <div class="server-time">
+                <div>MCR Official Server Time</div>
+                <div id="clock">10:23:00 AM</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">신청 완료 과목 수</div>
+                <div class="value" id="count-courses">0 과목</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">총 수강 학점</div>
+                <div class="value" id="count-credits">0 / 12 학점</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">수강 마일리지</div>
+                <div class="value">100 / 100 pt</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">장바구니 담은 수</div>
+                <div class="value">4 과목</div>
+            </div>
+        </div>
+
+        <!-- Course Filter -->
+        <div class="filter-box">
+            <select id="album-filter" onchange="filterCourses()">
+                <option value="all">전체 앨범/테마별 과목 보기</option>
+                <option value="bullets">1집: I Brought You My Bullets...</option>
+                <option value="revenge">2집: Three Cheers for Sweet Revenge</option>
+                <option value="parade">3집: The Black Parade</option>
+                <option value="danger">4집: Danger Days</option>
+            </select>
+            <input type="text" id="search-input" placeholder="강좌명 또는 담당 교수 검색 (예: 헬레나, 제라드)..." onkeyup="filterCourses()">
+        </div>
+
+        <!-- Course List -->
+        <h2 class="section-title"><i class="fa-solid fa-graduation-cap"></i> 개설 수학과목 목록</h2>
+        <div class="course-grid" id="course-list">
+            <!-- Dynamic JS Injected Here -->
+        </div>
+
+        <!-- Notice Board -->
+        <div class="notice-section">
+            <h2 class="section-title"><i class="fa-solid fa-bullhorn"></i> 수학교실 학사 공지사항</h2>
+            <ul class="notice-list">
+                <li class="notice-item">
+                    <a href="#">[필독] 2026년 MCR 내한 기념 특별 수학 세미나 안내 (장소: 서울 월드컵경기장)</a>
+                    <span class="notice-date">2026-07-20</span>
+                </li>
+                <li class="notice-item">
+                    <a href="#">[안내] 'Helena의 행렬식' 강좌 강의실 변경 안내 (301호 → The Black Parade 홀)</a>
+                    <span class="notice-date">2026-07-18</span>
+                </li>
+                <li class="notice-item">
+                    <a href="#">[공지] 'Na Na Na' 카오스 동역학 수강철회 및 환불 규정 안내</a>
+                    <span class="notice-date">2026-07-05</span>
+                </li>
+                <li class="notice-item">
+                    <a href="#">[역사] 2001년 9.11 결성 당시 설립된 '수학 기초 법칙' 헌정 문서 공개</a>
+                    <span class="notice-date">2026-06-25</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Real-time Clock
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            document.getElementById('clock').innerText = timeStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // MCR Course Data (Reference from Namuwiki Lore)
+        const courses = [
+            {
+                id: 1,
+                code: "MATH-101",
+                albumCategory: "bullets",
+                albumTag: "1집 Bullets",
+                title: "총알과 사랑의 조건부 확률론",
+                songRef: "I Brought You My Bullets, You Brought Me Your Love",
+                prof: "마이키 웨이 (Mikey Way) 교수",
+                desc: "2002년 인디 데뷔 시절의 거친 카오스 사운드를 확률론적 모델링으로 해석. 비극적 사건이 발생할 사전 확률과 베이즈 정리를 수식화합니다.",
+                credits: 3,
+                capacity: "48 / 50",
+                schedule: "월 09:00 - 12:00"
+            },
+            {
+                id: 2,
+                code: "MATH-202",
+                albumCategory: "revenge",
+                albumTag: "2집 Sweet Revenge",
+                title: "달콤한 복수의 선형대수학 & Helena의 행렬식",
+                songRef: "Three Cheers for Sweet Revenge (Helena / I'm Not Okay)",
+                prof: "프랭크 아이에로 (Frank Iero) 교수",
+                desc: "순간 변화율(I'm Not Okay)과 3차원 벡터공간 상에서 펼쳐지는 헬레나의 춤을 미적분과 행렬식으로 정밀 계산합니다.",
+                credits: 3,
+                capacity: "49 / 50 (마감임박)",
+                schedule: "화 13:00 - 16:00"
+            },
+            {
+                id: 3,
+                code: "MATH-303",
+                albumCategory: "parade",
+                albumTag: "3집 The Black Parade",
+                title: "Black Parade 미분방정식 & 10대의 실수체계",
+                songRef: "Welcome to the Black Parade / Teenagers",
+                prof: "제라드 웨이 (Gerard Way) 석좌교수",
+                desc: "MCR의 대표곡 Welcome to the Black Parade의 웅장한 오케스트레이션을 미분방정식으로 분해하고, 청소년기의 혼돈을 실수체계의 불연속성으로 탐구합니다.",
+                credits: 3,
+                capacity: "50 / 50 (매진)",
+                schedule: "수 10:00 - 13:00"
+            },
+            {
+                id: 4,
+                code: "MATH-404",
+                albumCategory: "danger",
+                albumTag: "4집 Danger Days",
+                title: "Killjoy 비선형 카오스 파동론 (Na Na Na)",
+                songRef: "Danger Days: The True Lives of the Fabulous Killjoys",
+                prof: "레이 토로 (Ray Toro) 교수",
+                desc: "포스트 아포칼립스 황무지에서 분출되는 팝펑크 에너지 파동방정식과 비선형 동역학을 기타 리프 프랙탈 알고리즘으로 분석합니다.",
+                credits: 3,
+                capacity: "35 / 50",
+                schedule: "목 14:00 - 17:00"
+            }
+        ];
+
+        let registered = new Set();
+        let totalCredits = 0;
+
+        function renderCourses(data) {
+            const container = document.getElementById('course-list');
+            container.innerHTML = '';
+
+            data.forEach(course => {
+                const isReg = registered.has(course.id);
+                const card = document.createElement('div');
+                card.className = 'course-card';
+                card.innerHTML = `
+                    <div>
+                        <span class="course-badge">${course.albumTag}</span>
+                        <div class="course-code">${course.code} • ${course.credits}학점</div>
+                        <h3 class="course-title">${course.title}</h3>
+                        <div class="course-prof"><i class="fa-solid fa-user-tie"></i> ${course.prof}</div>
+                        <div class="course-desc">${course.desc}<br><br><small style="color: var(--gold-accent);">🎵 모티브 곡: ${course.songRef}</small></div>
+                    </div>
+                    <div>
+                        <div class="course-meta">
+                            <span><i class="fa-regular fa-clock"></i> ${course.schedule}</span>
+                            <span><i class="fa-solid fa-users"></i> ${course.capacity}</span>
+                        </div>
+                        <button class="btn-register ${isReg ? 'registered' : ''}" onclick="toggleRegister(${course.id})">
+                            ${isReg ? '<i class="fa-solid fa-check"></i> 수강 신청 완료 (취소)' : '<i class="fa-solid fa-plus"></i> 수강 신청하기'}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleRegister(id) {
+            const course = courses.find(c => c.id === id);
+            if (registered.has(id)) {
+                registered.delete(id);
+                totalCredits -= course.credits;
+                alert(`[수강 취소 완료] '${course.title}' 강좌 수강이 취소되었습니다.`);
+            } else {
+                if (totalCredits + course.credits > 12) {
+                    alert("⚠️ 최대 신청 학점(12학점)을 초과할 수 없습니다!");
+                    return;
+                }
+                registered.add(id);
+                totalCredits += course.credits;
+                alert(`[수강 신청 성공] '${course.title}' 수강 신청이 완료되었습니다! 🎸`);
+            }
+
+            // Update UI
+            document.getElementById('count-courses').innerText = `${registered.size} 과목`;
+            document.getElementById('count-credits').innerText = `${totalCredits} / 12 학점`;
+            document.getElementById('credits-left').innerText = `${12 - totalCredits} / 12 학점`;
+            filterCourses();
+        }
+
+        function filterCourses() {
+            const album = document.getElementById('album-filter').value;
+            const search = document.getElementById('search-input').value.toLowerCase();
+
+            const filtered = courses.filter(c => {
+                const matchAlbum = (album === 'all' || c.albumCategory === album);
+                const matchSearch = c.title.toLowerCase().includes(search) || 
+                                    c.prof.toLowerCase().includes(search) || 
+                                    c.code.toLowerCase().includes(search);
+                return matchAlbum && matchSearch;
+            });
+
+            renderCourses(filtered);
+        }
+
+        // Initial Render
+        renderCourses(courses);
+    </script>
+</body>
+</html>
